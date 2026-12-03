@@ -1,6 +1,6 @@
 {
   "name": "@bria-ai/workflow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A lazy, chainable graph (DAG) over the Bria.ai TypeScript SDK",
   "license": "MIT",
   "author": "Bria.ai",
