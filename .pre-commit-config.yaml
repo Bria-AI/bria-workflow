@@ -52,3 +52,22 @@ repos:
         language: system
         files: ^python/(pyproject\.toml|uv\.lock)$
         pass_filenames: false
+      # --- TypeScript (typescript). Requires `npm install` in typescript. ---
+      - id: ts-format
+        name: Prettier (TypeScript)
+        entry: bash -c 'cd typescript && npm run format:check'
+        language: system
+        files: ^typescript/.*\.(ts|js|json|md)$
+        pass_filenames: false
+      - id: ts-lint
+        name: ESLint (TypeScript)
+        entry: bash -c 'cd typescript && npm run lint'
+        language: system
+        files: ^typescript/.*\.ts$
+        pass_filenames: false
+      - id: ts-typecheck
+        name: Type Check (TypeScript)
+        entry: bash -c 'cd typescript && npm run typecheck'
+        language: system
+        files: ^typescript/.*\.ts$
+        pass_filenames: false

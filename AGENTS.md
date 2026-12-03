@@ -22,27 +22,41 @@ and `.cursor/rules/`.
 
 ## Overview
 
-`bria-workflow` — a lazy, chainable **graph (DAG)** over the Bria Engine API Python SDK
-([`bria-client`](https://github.com/Bria-AI/bria-client)). You describe an image/video
-pipeline as a fluent chain; it builds an immutable graph and runs it — concurrent,
-de-duplicated, type-checked, and with passable params (seed) flowing through — all over
-the existing client, which it wraps without changing.
+`bria-workflow` — a lazy, chainable **graph (DAG)** over the Bria Engine API SDKs. You describe
+an image/video pipeline as a fluent chain; it builds an immutable graph and runs it —
+concurrent, de-duplicated, type-checked, and with passable params (seed) flowing through — all
+over the existing Bria client, which it wraps without changing. A monorepo, one package per
+language.
 
 ```
-python/            → bria-workflow (Python package)
+python/            → bria-workflow      (Python package)
+typescript/        → @bria-ai/workflow  (TypeScript package)
 ```
+
+**Keeping SDKs in sync:** the two SDKs are hand-written and deliberately mirror each other
+(same graph semantics, edge contract, op/endpoint/param tables, and behavior). When changing
+shared behavior in one, make the matching change in the other.
+
+### Python package (`python`)
 
 - Import: `from bria_workflow import connect, WorkflowClient`
-- Build: hatchling + uv-dynamic-versioning. Runtime deps: bria-client, tqdm, typing-extensions (<3.11)
-- Layout: `src/bria_workflow/`, `tests/`, `examples/`
+- Build: hatchling + uv-dynamic-versioning. Deps: bria-client, tqdm, typing-extensions (<3.11)
+- Layout: `src/bria_workflow/`, `tests/unit/`, `examples/`
 - Env: Python 3.10+, uv (`cd python && uv sync`); run via `uv run`
 
-### Design (one-liner)
+### TypeScript package (`typescript`)
 
-The chain builds a content-addressed DAG of `Node`s; each op yields a typed
-`Artifact{kind,url,meta}`; only the URL is piped, into a named declared slot. Wire field
-names + accepted params live in `ops.py`, verified against the v2 OpenAPI specs. The real
-client is bound in one adapter (`adapters/bria.py`, generic `submit`+`poll`). See `README.md`.
+- Import: `import { connect } from "@bria-ai/workflow"`
+- Build: tsup (dual ESM/CJS) + vitest. Node 20+. Dep: `@bria-ai/client`
+- Layout: `src/{graph,executor,ops,params,client}.ts`, `src/adapters/`, `test/`
+- Setup: `cd typescript && npm ci`; then `npm run build|typecheck|lint|test`
+
+### Design (shared)
+
+The chain builds a content-addressed DAG of nodes; each op yields a typed
+`Artifact{kind,url,meta}`; only the URL is piped, into a named declared slot. Wire field names +
+accepted params live in `ops` / `params`, verified against the v2 OpenAPI specs. The real client
+is bound in one adapter (generic `submit`+`poll`).
 
 ## Environment
 
@@ -52,4 +66,4 @@ client is bound in one adapter (`adapters/bria.py`, generic `submit`+`poll`). Se
 ## Code quality
 
 All changes must pass pre-commit before committing. From the repo root:
-`uv run --project python pre-commit run --all-files`.
+`uv run --project python pre-commit run --all-files` (TS hooks require `npm ci` in `typescript`).
