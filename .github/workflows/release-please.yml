@@ -1,0 +1,27 @@
+name: Release Please
+
+on:
+  push:
+    branches:
+      - dev
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    name: Create Release PRs
+    runs-on: ubuntu-latest
+    steps:
+      # Manifest-driven: reads release-please-config.json + .release-please-manifest.json.
+      # python keeps bare `vX.Y.Z` tags (include-component-in-tag: false) so
+      # uv-dynamic-versioning and the tag lineage stay simple.
+      - name: Run release-please
+        uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.DEVOPS_PAT_TOKEN }}
+          target-branch: dev
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
