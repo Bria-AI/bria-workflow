@@ -21,10 +21,10 @@ from .params import (
     EraseParams,
     EraseVideoParams,
     ExpandParams,
-    GenerateBackgroundParams,
     IncreaseResolutionParams,
     RemoveBackgroundParams,
     RemoveVideoBackgroundParams,
+    ReplaceBackgroundParams,
     VirtualTryonParams,
 )
 
@@ -165,8 +165,8 @@ def batch(*workflows: Workflow) -> Workflow:
     """Combine independent workflows into one collection so a SINGLE run resolves
     them together -- shared sub-pipelines then run exactly once (cross-branch dedupe).
 
-        studio = cut.generate_background(prompt="studio")
-        street = cut.generate_background(prompt="street")
+        studio = cut.replace_background(prompt="studio")
+        street = cut.replace_background(prompt="street")
         batch(studio, street).export("out/{f_id}.png")   # `cut` runs once
 
     Without batch, exporting each separately gives each its own executor, so the
@@ -210,8 +210,12 @@ class Workflow:
     def increase_resolution(self, **kw: Unpack[IncreaseResolutionParams]) -> Workflow:
         return self._op("increase_resolution", kw, image=self)
 
-    def generate_background(self, **kw: Unpack[GenerateBackgroundParams]) -> Workflow:
-        return self._op("generate_background", kw, image=self)
+    def replace_background(self, **kw: Unpack[ReplaceBackgroundParams]) -> Workflow:
+        return self._op("replace_background", kw, image=self)
+
+    def generate_background(self, **kw: Unpack[ReplaceBackgroundParams]) -> Workflow:
+        """Deprecated: the 0.1.0 name of ``replace_background()``; builds the same node."""
+        return self.replace_background(**kw)
 
     # --- multi-input ops: each image input is a NAMED slot, bound explicitly ---
     def virtual_tryon(self, garment: Workflow, **kw: Unpack[VirtualTryonParams]) -> Workflow:

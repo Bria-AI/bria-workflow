@@ -5,7 +5,7 @@
     wf = WorkflowClient(bria_client)          # wraps your existing client
     wf.source("https://.../shoe.jpg") \\
       .remove_background() \\
-      .generate_background(prompt="studio") \\
+      .replace_background(prompt="studio") \\
       .times(4) \\
       .export(dist="/out/{f_id}.png")
 

@@ -10,10 +10,10 @@ import type {
   EraseParams,
   EraseVideoParams,
   ExpandParams,
-  GenerateBackgroundParams,
   IncreaseResolutionParams,
   RemoveBackgroundParams,
   RemoveVideoBackgroundParams,
+  ReplaceBackgroundParams,
   TextToImageParams,
   VirtualTryonParams,
 } from "./params.js";
@@ -95,8 +95,12 @@ export class Workflow {
   increaseResolution(params: IncreaseResolutionParams = {}): Workflow {
     return this.apply("increase_resolution", params, { image: "self" });
   }
-  generateBackground(params: GenerateBackgroundParams = {}): Workflow {
-    return this.apply("generate_background", params, { image: "self" });
+  replaceBackground(params: ReplaceBackgroundParams = {}): Workflow {
+    return this.apply("replace_background", params, { image: "self" });
+  }
+  /** @deprecated The 0.1.0 name of {@link Workflow.replaceBackground}; builds the same node. */
+  generateBackground(params: ReplaceBackgroundParams = {}): Workflow {
+    return this.replaceBackground(params);
   }
 
   // --- multi-input ops ---

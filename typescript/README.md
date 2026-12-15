@@ -14,7 +14,7 @@ const wf = connect(); // async submit+poll over @bria-ai/client
 await wf
   .source(productUrl)
   .removeBackground()
-  .generateBackground({ prompt: "on marble, soft studio light" })
+  .replaceBackground({ prompt: "on marble, soft studio light" })
   .increaseResolution()
   .export({ dist: "out/hero_{f_id}.png", progress: true });
 ```
@@ -33,8 +33,8 @@ export BRIA_API_TOKEN=...
 import { batch } from "@bria-ai/workflow";
 const cut = wf.source(productUrl).removeBackground();
 await batch(
-  cut.generateBackground({ prompt: "marble studio" }),
-  cut.generateBackground({ prompt: "city sidewalk at golden hour" }),
+  cut.replaceBackground({ prompt: "marble studio" }),
+  cut.replaceBackground({ prompt: "city sidewalk at golden hour" }),
 ).export({ dist: "out/{f_id}.png" });
 
 // Fan-out with variety — four different generations, all in flight at once.
@@ -52,7 +52,7 @@ wf.source(url).removeBackground().expand({ aspect_ratio: "16:9" }).times(3).plan
 - `connect(options?)` → `WorkflowClient` (wraps a `BriaClient`; always submit + poll).
 - `wf.source(url, kind?)` / `wf.generate(params?)` → `Workflow`.
 - Chain verbs: `removeBackground`, `expand`, `blurBackground`, `increaseResolution`,
-  `generateBackground`, `virtualTryon(garment)`, `erase(mask)`, `removeVideoBackground`,
+  `replaceBackground`, `virtualTryon(garment)`, `erase(mask)`, `removeVideoBackground`,
   `eraseVideo(mask)`. Params are typed per op (autocomplete for names and values).
 - Seed: carried from the input by default; `withSeed(n)` to pin, `freshSeed()` to opt out.
 - Fan-out: `times(n, { seed: "default" | "random" | number[] })`.

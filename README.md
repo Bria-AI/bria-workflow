@@ -11,7 +11,7 @@ from bria_workflow import connect
 wf = connect()
 await (wf.source(product_url)
          .remove_background()
-         .generate_background(prompt="on marble, soft studio light")
+         .replace_background(prompt="on marble, soft studio light")
          .increase_resolution()
          .aexport("out/hero_{f_id}.png", progress=True))
 ```
@@ -23,7 +23,7 @@ const wf = connect();
 await wf
   .source(productUrl)
   .removeBackground()
-  .generateBackground({ prompt: "on marble, soft studio light" })
+  .replaceBackground({ prompt: "on marble, soft studio light" })
   .increaseResolution()
   .export({ dist: "out/hero_{f_id}.png", progress: true });
 ```

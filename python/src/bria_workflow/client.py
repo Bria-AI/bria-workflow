@@ -36,7 +36,7 @@ class WorkflowClient:
 
         wf = WorkflowClient(existing_bria_client)
         await wf.source("https://.../shoe.jpg").remove_background().aexport(...)
-        wf.generate(prompt="a red sneaker").generate_background().export(...)
+        wf.generate(prompt="a red sneaker").replace_background().export(...)
 
     The underlying client's imperative API is untouched; the executor calls it as-is.
     """

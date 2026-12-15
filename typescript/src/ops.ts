@@ -40,7 +40,7 @@ export const OPS: Record<string, Op> = {
     out: "image",
     carry: [],
   },
-  generate_background: {
+  replace_background: {
     inputs: { image: { field: "image", kind: "image" } },
     out: "image",
     carry: ["seed"],
@@ -104,7 +104,7 @@ export const PARAMS: Record<string, ReadonlySet<string>> = {
   ]),
   blur_background: new Set([...MOD, "scale", "preserve_alpha"]),
   increase_resolution: new Set([...MOD, "preserve_alpha", "preserve_color", "desired_increase"]),
-  generate_background: new Set([
+  replace_background: new Set([
     ...MOD,
     "mode",
     "ref_images",

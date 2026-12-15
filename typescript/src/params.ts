@@ -59,7 +59,7 @@ export type IncreaseResolutionParams = Moderation & {
   desired_increase?: number;
 };
 
-export type GenerateBackgroundParams = Moderation & {
+export type ReplaceBackgroundParams = Moderation & {
   mode?: "base" | "high_control" | "fast";
   ref_images?: string[];
   enhance_ref_images?: boolean;
@@ -70,6 +70,9 @@ export type GenerateBackgroundParams = Moderation & {
   force_background_detection?: boolean;
   seed?: number;
 };
+
+/** @deprecated The 0.1.0 name of {@link ReplaceBackgroundParams}. */
+export type GenerateBackgroundParams = ReplaceBackgroundParams;
 
 export type EraseParams = Moderation & {
   mask_type?: "manual" | "automatic";

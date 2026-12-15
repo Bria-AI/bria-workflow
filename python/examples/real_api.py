@@ -27,7 +27,7 @@ SUN = "https://bria-test-images.s3.us-east-1.amazonaws.com/sun-example.png"
 async def main():
     wf = connect()  # BRIA_API_TOKEN from env; async submit+poll
 
-    chain = wf.source(SUN).remove_background().generate_background(prompt="the beach").blur_background()
+    chain = wf.source(SUN).remove_background().replace_background(prompt="the beach").blur_background()
 
     chain.plan()  # SYNC: preview the DAG, no API call, no await
 

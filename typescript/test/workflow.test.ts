@@ -13,7 +13,7 @@ class FakeDriver implements Driver {
         return { result_url: "https://cdn/cut.png" };
       case "text_to_image":
         return { result_url: "https://cdn/t2i.png", seed: payload.seed ?? 42 };
-      case "generate_background":
+      case "replace_background":
         return { image_url: `https://cdn/bg_${payload.seed}.png`, seed: payload.seed };
       case "expand_image":
         return { result_url: "https://cdn/exp.png" };
@@ -78,10 +78,10 @@ describe("fan-out & dedupe", () => {
     await wf
       .source("https://in/x.jpg")
       .removeBackground()
-      .generateBackground({ prompt: "s" })
+      .replaceBackground({ prompt: "s" })
       .times(3)
       .collect();
-    const gens = driver.calls.filter((c) => c[0] === "generate_background");
+    const gens = driver.calls.filter((c) => c[0] === "replace_background");
     expect(gens.length).toBe(3);
     expect(gens.every((c) => !("seed" in c[1]))).toBe(true);
     expect(driver.calls.filter((c) => c[0] === "remove_background").length).toBe(1);
@@ -92,10 +92,10 @@ describe("fan-out & dedupe", () => {
     await wf
       .source("https://in/x.jpg")
       .removeBackground()
-      .generateBackground({ prompt: "s" })
+      .replaceBackground({ prompt: "s" })
       .times(3, { seed: "random" })
       .collect();
-    const seeds = driver.calls.filter((c) => c[0] === "generate_background").map((c) => c[1].seed);
+    const seeds = driver.calls.filter((c) => c[0] === "replace_background").map((c) => c[1].seed);
     expect(new Set(seeds).size).toBe(3);
   });
 
@@ -103,10 +103,22 @@ describe("fan-out & dedupe", () => {
     const { wf, driver } = make();
     const cut = wf.source("https://in/shoe.jpg").removeBackground();
     await batch(
-      cut.generateBackground({ prompt: "a" }),
-      cut.generateBackground({ prompt: "b" }),
+      cut.replaceBackground({ prompt: "a" }),
+      cut.replaceBackground({ prompt: "b" }),
     ).collect();
     expect(driver.calls.filter((c) => c[0] === "remove_background").length).toBe(1);
+  });
+});
+
+describe("replace background", () => {
+  it("generateBackground() is an alias of replaceBackground()", async () => {
+    const { wf, driver } = make();
+    const cut = wf.source("https://in/x.jpg").removeBackground();
+    await batch(
+      cut.generateBackground({ prompt: "s" }),
+      cut.replaceBackground({ prompt: "s" }),
+    ).collect();
+    expect(driver.calls.map((c) => c[0])).toEqual(["remove_background", "replace_background"]);
   });
 });
 
@@ -163,5 +175,22 @@ describe("bria adapter", () => {
     expect(submitted[0]![1]).toEqual({ image: "https://in/x.jpg" });
     expect(arts[0]!.url).toBe("https://cdn/out.png");
     expect(arts[0]!.meta.seed).toBe(7);
+  });
+
+  it("posts replaceBackground() to its endpoint", async () => {
+    const submitted: [string, Record<string, unknown>][] = [];
+    const fakeClient = {
+      submit: async (endpoint: string, payload: Record<string, unknown>) => {
+        submitted.push([endpoint, payload]);
+        return { requestId: "rid-1" };
+      },
+      poll: async () => ({ result: { url: "https://cdn/out.png" } }),
+    };
+    const wf = new WorkflowClient(new BriaAdapter(fakeClient as any));
+    await wf.source("https://in/x.jpg").replaceBackground({ prompt: "studio" }).collect();
+    expect(submitted[0]).toEqual([
+      "image/edit/replace_background",
+      { image: "https://in/x.jpg", prompt: "studio" },
+    ]);
   });
 });

@@ -22,7 +22,7 @@ OP_SPEC = {
     "expand_image": ("image-editing", "/expand"),
     "blur_background": ("image-editing", "/blur_background"),
     "increase_resolution": ("image-editing", "/increase_resolution"),
-    "generate_background": ("image-editing", "/replace_background"),
+    "replace_background": ("image-editing", "/replace_background"),
     "erase_from_image": ("image-editing", "/erase"),
     "virtual_tryon": ("product-shot-editing", "/image/edit/product/virtual-tryon"),
     "remove_video_background": ("video-editing", "/remove_background"),

@@ -73,7 +73,7 @@ class IncreaseResolutionParams(TypedDict, total=False):
     visual_output_content_moderation: bool
 
 
-class GenerateBackgroundParams(TypedDict, total=False):
+class ReplaceBackgroundParams(TypedDict, total=False):
     mode: Literal["base", "high_control", "fast"]
     ref_images: str
     enhance_ref_images: bool
@@ -85,6 +85,10 @@ class GenerateBackgroundParams(TypedDict, total=False):
     force_background_detection: bool
     visual_output_content_moderation: bool
     seed: int
+
+
+# 0.1.0 name; removing it breaks imports of bria_workflow.params.GenerateBackgroundParams.
+GenerateBackgroundParams = ReplaceBackgroundParams
 
 
 class EraseParams(TypedDict, total=False):
