@@ -71,9 +71,6 @@ export type ReplaceBackgroundParams = Moderation & {
   seed?: number;
 };
 
-/** @deprecated The 0.1.0 name of {@link ReplaceBackgroundParams}. */
-export type GenerateBackgroundParams = ReplaceBackgroundParams;
-
 export type EraseParams = Moderation & {
   mask_type?: "manual" | "automatic";
   composite?: boolean;

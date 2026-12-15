@@ -87,10 +87,6 @@ class ReplaceBackgroundParams(TypedDict, total=False):
     seed: int
 
 
-# 0.1.0 name; removing it breaks imports of bria_workflow.params.GenerateBackgroundParams.
-GenerateBackgroundParams = ReplaceBackgroundParams
-
-
 class EraseParams(TypedDict, total=False):
     mask_type: Literal["manual", "automatic"]
     composite: bool

@@ -306,12 +306,6 @@ async def test_replace_background_posts_to_its_endpoint():
     assert fake.submitted[0] == ("image/edit/replace_background", {"image": "https://in/x.jpg", "prompt": "studio"})
 
 
-async def test_generate_background_is_an_alias_of_replace_background(wf):
-    cut = wf.source("https://in/x.jpg").remove_background()
-    await batch(cut.generate_background(prompt="s"), cut.replace_background(prompt="s")).collect()
-    assert [op for op, _ in wf._client.calls] == ["remove_background", "replace_background"]
-
-
 async def test_adapter_rejects_unmapped_op():
     from bria_workflow.adapters import BriaAsyncAdapter
 

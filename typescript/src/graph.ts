@@ -98,10 +98,6 @@ export class Workflow {
   replaceBackground(params: ReplaceBackgroundParams = {}): Workflow {
     return this.apply("replace_background", params, { image: "self" });
   }
-  /** @deprecated The 0.1.0 name of {@link Workflow.replaceBackground}; builds the same node. */
-  generateBackground(params: ReplaceBackgroundParams = {}): Workflow {
-    return this.replaceBackground(params);
-  }
 
   // --- multi-input ops ---
   virtualTryon(garment: Workflow, params: VirtualTryonParams = {}): Workflow {

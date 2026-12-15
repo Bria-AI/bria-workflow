@@ -110,18 +110,6 @@ describe("fan-out & dedupe", () => {
   });
 });
 
-describe("replace background", () => {
-  it("generateBackground() is an alias of replaceBackground()", async () => {
-    const { wf, driver } = make();
-    const cut = wf.source("https://in/x.jpg").removeBackground();
-    await batch(
-      cut.generateBackground({ prompt: "s" }),
-      cut.replaceBackground({ prompt: "s" }),
-    ).collect();
-    expect(driver.calls.map((c) => c[0])).toEqual(["remove_background", "replace_background"]);
-  });
-});
-
 describe("build-time validation", () => {
   it("rejects an unknown param", () => {
     const { wf } = make();

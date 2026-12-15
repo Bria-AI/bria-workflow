@@ -213,10 +213,6 @@ class Workflow:
     def replace_background(self, **kw: Unpack[ReplaceBackgroundParams]) -> Workflow:
         return self._op("replace_background", kw, image=self)
 
-    def generate_background(self, **kw: Unpack[ReplaceBackgroundParams]) -> Workflow:
-        """Deprecated: the 0.1.0 name of ``replace_background()``; builds the same node."""
-        return self.replace_background(**kw)
-
     # --- multi-input ops: each image input is a NAMED slot, bound explicitly ---
     def virtual_tryon(self, garment: Workflow, **kw: Unpack[VirtualTryonParams]) -> Workflow:
         return self._op("virtual_tryon", kw, model=self, garment=garment)
