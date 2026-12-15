@@ -25,7 +25,7 @@ ENDPOINTS: dict[str, str] = {
     "expand_image": "image/edit/expand",
     "blur_background": "image/edit/blur_background",
     "increase_resolution": "image/edit/increase_resolution",
-    "generate_background": "image/edit/replace_background",  # "generate background" == replace_background
+    "replace_background": "image/edit/replace_background",
     "erase_from_image": "image/edit/erase",
     "virtual_tryon": "image/edit/product/virtual-tryon",
     "remove_video_background": "video/edit/remove_background",

@@ -33,8 +33,8 @@ class FakeClient:
         self._record("remove_background", p)
         return {"result_url": "https://cdn/cut.png"}
 
-    def generate_background(self, **p):
-        self._record("generate_background", p)
+    def replace_background(self, **p):
+        self._record("replace_background", p)
         return {"result_url": f"https://cdn/bg_{p.get('seed')}.png", "seed": p.get("seed")}
 
     def expand_image(self, **p):
@@ -74,7 +74,7 @@ async def test_result_url_chains_into_next_op(wf):
 
 async def test_no_seed_carried_when_input_reports_none(wf):
     # remove_background emits no seed, so there is nothing to carry downstream.
-    await wf.source("https://in/x.jpg").remove_background().generate_background(prompt="s").collect()
+    await wf.source("https://in/x.jpg").remove_background().replace_background(prompt="s").collect()
     _, gen_payload = wf._client.calls[1]
     assert "seed" not in gen_payload
     assert gen_payload == {"prompt": "s", "image": "https://cdn/cut.png"}
@@ -96,9 +96,9 @@ async def test_two_input_merge_uses_distinct_wire_fields(wf):
 
 async def test_times_default_sends_no_seed(wf):
     # 3 distinct calls (not deduped), none carrying a seed -> API decides each.
-    arts = await wf.source("https://in/x.jpg").remove_background().generate_background(prompt="s").times(3).collect()
+    arts = await wf.source("https://in/x.jpg").remove_background().replace_background(prompt="s").times(3).collect()
     assert len(arts) == 3
-    gens = [p for op, p in wf._client.calls if op == "generate_background"]
+    gens = [p for op, p in wf._client.calls if op == "replace_background"]
     assert len(gens) == 3
     assert all("seed" not in p for p in gens)
     # upstream remove_background is still shared (deduped) across the 3 branches
@@ -106,14 +106,14 @@ async def test_times_default_sends_no_seed(wf):
 
 
 async def test_times_random_seeds_are_distinct(wf):
-    await wf.source("https://in/x.jpg").remove_background().generate_background(prompt="s").times(3, seed="random").collect()
-    seeds = [p["seed"] for op, p in wf._client.calls if op == "generate_background"]
+    await wf.source("https://in/x.jpg").remove_background().replace_background(prompt="s").times(3, seed="random").collect()
+    seeds = [p["seed"] for op, p in wf._client.calls if op == "replace_background"]
     assert len(seeds) == 3 and len(set(seeds)) == 3
 
 
 async def test_times_explicit_seeds(wf):
-    await wf.source("https://in/x.jpg").remove_background().generate_background(prompt="s").times(3, seed=[10, 20, 30]).collect()
-    seeds = sorted(p["seed"] for op, p in wf._client.calls if op == "generate_background")
+    await wf.source("https://in/x.jpg").remove_background().replace_background(prompt="s").times(3, seed=[10, 20, 30]).collect()
+    seeds = sorted(p["seed"] for op, p in wf._client.calls if op == "replace_background")
     assert seeds == [10, 20, 30]
 
 
@@ -154,13 +154,13 @@ async def test_carry_only_into_ops_that_accept_it(wf):
 
 async def test_shared_prefix_runs_once(wf):
     cut = wf.source("https://in/shoe.jpg").remove_background()
-    a = cut.generate_background(prompt="studio")
-    b = cut.generate_background(prompt="street")
+    a = cut.replace_background(prompt="studio")
+    b = cut.replace_background(prompt="street")
     await asyncio.gather(a.collect(), b.collect())
     # Each .collect() builds its own Executor, so the shared prefix runs once PER run.
     # Within a single run it is deduped; assert both branches and one cut per run.
     rb = [c for c in wf._client.calls if c[0] == "remove_background"]
-    gen = [c for c in wf._client.calls if c[0] == "generate_background"]
+    gen = [c for c in wf._client.calls if c[0] == "replace_background"]
     assert len(rb) == 2  # one per separate collect()
     assert len(gen) == 2
 
@@ -168,8 +168,8 @@ async def test_shared_prefix_runs_once(wf):
 async def test_batch_dedupes_shared_prefix(wf):
     cut = wf.source("https://in/shoe.jpg").remove_background()
     combined = batch(
-        cut.generate_background(prompt="a"),
-        cut.generate_background(prompt="b"),
+        cut.replace_background(prompt="a"),
+        cut.replace_background(prompt="b"),
     )
     await combined.collect()
     rb = [c for c in wf._client.calls if c[0] == "remove_background"]
@@ -227,13 +227,13 @@ def test_export_rejects_running_loop(wf):
 def test_plan_counts_unique_nodes(wf):
     cut = wf.source("https://in/shoe.jpg").remove_background()
     combined = batch(
-        cut.generate_background(prompt="a"),
-        cut.generate_background(prompt="b"),
+        cut.replace_background(prompt="a"),
+        cut.replace_background(prompt="b"),
     )
     text = combined.plan()
     assert "2 outputs" in text
     assert text.count("remove_background") == 1  # shared step listed once, reused by number
-    assert text.count("generate_background") == 2
+    assert text.count("replace_background") == 2
     assert text.count("→ output") == 2
 
 
@@ -298,6 +298,12 @@ async def test_adapter_submits_polls_and_maps_endpoint():
     assert fake.polled == ["rid-1"]  # always polled
     assert arts[0].url == "https://cdn/out.png"
     assert dict(arts[0].meta)["seed"] == 7  # meta captured
+
+
+async def test_replace_background_posts_to_its_endpoint():
+    fake = FakeAsyncBria()
+    await connect(fake).source("https://in/x.jpg").replace_background(prompt="studio").collect()
+    assert fake.submitted[0] == ("image/edit/replace_background", {"image": "https://in/x.jpg", "prompt": "studio"})
 
 
 async def test_adapter_rejects_unmapped_op():

@@ -28,15 +28,15 @@ GARMENT = "https://bria-test-images.s3.us-east-1.amazonaws.com/sun-example.png" 
 
 def product_hero(wf, url=SUN):
     """Cut the product out, drop it on a studio background, upscale."""
-    return wf.source(url).remove_background().generate_background(prompt="on marble, soft studio light").increase_resolution()
+    return wf.source(url).remove_background().replace_background(prompt="on marble, soft studio light").increase_resolution()
 
 
 def ab_backgrounds(wf, url=SUN):
     """Two background options from ONE cutout (shared step runs once)."""
     cut = wf.source(url).remove_background()
     return batch(
-        cut.generate_background(prompt="marble studio"),
-        cut.generate_background(prompt="city sidewalk at golden hour"),
+        cut.replace_background(prompt="marble studio"),
+        cut.replace_background(prompt="city sidewalk at golden hour"),
     )
 
 

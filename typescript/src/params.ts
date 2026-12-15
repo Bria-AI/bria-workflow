@@ -59,7 +59,7 @@ export type IncreaseResolutionParams = Moderation & {
   desired_increase?: number;
 };
 
-export type GenerateBackgroundParams = Moderation & {
+export type ReplaceBackgroundParams = Moderation & {
   mode?: "base" | "high_control" | "fast";
   ref_images?: string[];
   enhance_ref_images?: boolean;

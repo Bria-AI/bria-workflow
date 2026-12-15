@@ -20,7 +20,7 @@ wf.source("https://.../shoe.jpg").remove_background().expand(aspect_ratio="16:9"
 await (
     wf.source(product_url)
     .remove_background()
-    .generate_background(prompt="on marble, soft studio light")
+    .replace_background(prompt="on marble, soft studio light")
     .increase_resolution()
     .aexport("out/hero_{f_id}.png", progress=True)
 )
@@ -34,8 +34,8 @@ from bria_workflow import batch
 
 cut = wf.source(product_url).remove_background()
 await batch(
-    cut.generate_background(prompt="marble studio"),
-    cut.generate_background(prompt="city sidewalk at golden hour"),
+    cut.replace_background(prompt="marble studio"),
+    cut.replace_background(prompt="city sidewalk at golden hour"),
 ).aexport("out/{f_id}.png")
 ```
 
@@ -215,7 +215,7 @@ against the v2 OpenAPI specs (`docs.bria.ai/_bundle/*.yaml`):
 | text_to_image | `image/generate` | single result |
 | remove_background | `image/edit/remove_background` | live-verified |
 | expand / blur_background / increase_resolution | `image/edit/{expand,blur_background,increase_resolution}` | live-verified |
-| generate_background | `image/edit/replace_background` | live-verified (prompt param) |
+| replace_background | `image/edit/replace_background` | live-verified (prompt param) |
 | erase_from_image | `image/edit/erase` | `image` + `mask` |
 | virtual_tryon | `image/edit/product/virtual-tryon` | `person_image` + `garment_images` (array) |
 | remove_video_background | `video/edit/remove_background` | |

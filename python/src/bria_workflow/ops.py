@@ -40,11 +40,7 @@ OPS: dict[str, Op] = {
     "expand_image": Op({"image": ("image", "image")}, "image", carry=frozenset({"seed"})),
     "blur_background": Op({"image": ("image", "image")}, "image"),
     "increase_resolution": Op({"image": ("image", "image")}, "image"),
-    "generate_background": Op(
-        {"image": ("image", "image")},
-        "image",  # replace_background (prompt=param)
-        carry=frozenset({"seed"}),
-    ),
+    "replace_background": Op({"image": ("image", "image")}, "image", carry=frozenset({"seed"})),
     "erase_from_image": Op({"image": ("image", "image"), "mask": ("mask", "mask")}, "image"),  # erase: image*, mask*
     "virtual_tryon": Op(
         {
@@ -81,7 +77,7 @@ PARAMS: dict[str, frozenset] = {
     | {"aspect_ratio", "canvas_size", "original_image_size", "original_image_location", "prompt", "seed", "negative_prompt", "preserve_alpha"},
     "blur_background": _MOD | {"scale", "preserve_alpha"},
     "increase_resolution": _MOD | {"preserve_alpha", "preserve_color", "desired_increase"},
-    "generate_background": _MOD
+    "replace_background": _MOD
     | {"mode", "ref_images", "enhance_ref_images", "prompt", "refine_prompt", "negative_prompt", "original_quality", "force_background_detection", "seed"},
     "erase_from_image": _MOD | {"mask_type", "composite", "preserve_alpha"},
     "virtual_tryon": _MOD | {"instruction", "aspect_ratio", "seed", "output_type"},

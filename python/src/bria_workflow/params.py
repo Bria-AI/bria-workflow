@@ -73,7 +73,7 @@ class IncreaseResolutionParams(TypedDict, total=False):
     visual_output_content_moderation: bool
 
 
-class GenerateBackgroundParams(TypedDict, total=False):
+class ReplaceBackgroundParams(TypedDict, total=False):
     mode: Literal["base", "high_control", "fast"]
     ref_images: str
     enhance_ref_images: bool
